@@ -8,9 +8,9 @@
     <Nullable>enable</Nullable>
     <RootNamespace>Rotherprivat.$(MSBuildProjectName.Replace(" ", "_"))</RootNamespace>
     <AssemblyTitle>KemBasedNet - PQC-algorithms CompositeMLKem for key exchange and HybridMLKem for data-encryption/-decryption</AssemblyTitle>
-    <FileVersion>0.9.5.0</FileVersion>
-    <AssemblyVersion>0.9.5.0</AssemblyVersion>
-    <Version>0.9.5</Version>
+    <FileVersion>0.9.6.0</FileVersion>
+    <AssemblyVersion>0.9.6.0</AssemblyVersion>
+    <Version>0.9.6</Version>
     <Authors>Rotherprivat</Authors>
     <PackageId>Rotherprivat.KemBasedNet</PackageId>
 	  <PackageTags>PQC Post Quantum Cryptography Composite ML-KEM CompositeMLKem Hybrid Encryption Hybrid-Encryption Key Exchange Key-Exchange</PackageTags>
