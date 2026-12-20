@@ -2,6 +2,7 @@
 using System.Diagnostics.CodeAnalysis;
 using System.Security.Cryptography;
 using System.Security.Cryptography.Pkcs;
+using Rotherprivat.Cryptography;
 
 namespace Rotherprivat.KemBasedNetTest
 {
