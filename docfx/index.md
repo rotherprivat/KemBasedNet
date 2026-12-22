@@ -1,7 +1,7 @@
 ﻿# KemBasedNet
 
-This project provides a .NET implementation of the Post Quantum Cryptography (**PQC**) algorithm "CompositeMLKem" and a hybrid public-/private-key algorithm for encrypting and decrypting data, 
-based on key exchange algorithms.
+This project provides a .NET implementation of a Post Quantum Cryptograpy (**PQC**) public-/private-key algorithm for encrypting and 
+decrypting data, based on the key exchange algorithms ML-KEM and CompositeMLKem.
 
 The current implementation specially of the "CompositeMLKem" algorithm is in draft state, interfaces 
 behavior and the encoding of the keys may change in future, depending on the changes of the [IETF draft](https://lamps-wg.github.io/draft-composite-kem/draft-ietf-lamps-pq-composite-kem.html) 

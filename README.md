@@ -28,11 +28,6 @@ before production use.
 
 (**.NET** is a trademark of Microsoft Corporation.)
 
-## CompositeMLKem
-
-A package containing the CompositeMLKem algorithm is available on
-- NuGet: [Rotherprivat.CompositeMLKem](https://www.nuget.org/packages/Rotherprivat.CompositeMLKem)
-- GitHub: [rotherprivat / CompositeMLKem](https://github.com/rotherprivat/CompositeMLKem)
 
 ## HybridMLKem
 
@@ -42,9 +37,11 @@ is specified for traditional ECDH algorithms.
 
 The "HybridMLKem" schema is implemented on top of one of the following Key-Exchange algorithms:
 - [.NET ML-KEM implementation "System.Security.Cryptograpy.MLKem"](https://learn.microsoft.com/de-de/dotnet/api/system.security.cryptography.mlkem)
-- [CompositeMLKem](#compositemlkem)
+- [AES-GCM]( https://datatracker.ietf.org/doc/html/rfc5288) for data encryption.
+- CompositeMLKem
+  - NuGet: [Rotherprivat.CompositeMLKem](https://www.nuget.org/packages/Rotherprivat.CompositeMLKem)
+  - GitHub: [rotherprivat / CompositeMLKem](https://github.com/rotherprivat/CompositeMLKem)
 
-and [AES-GCM]( https://datatracker.ietf.org/doc/html/rfc5288) for data encryption.
 
 Classes:
 - HybridMLKem
