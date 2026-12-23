@@ -5,6 +5,7 @@ using System.Security.Cryptography;
 using System.Security.Cryptography.X509Certificates;
 using System.Text;
 using System.Text.Json;
+using Rotherprivat.Cryptography;
 
 namespace Rotherprivat.KemBasedNetTest.Cryptography
 {
@@ -29,6 +30,7 @@ namespace Rotherprivat.KemBasedNetTest.Cryptography
             Assert.IsTrue(HybridMLKemAuthEnveloped.IsSupported, "PQC-Algorithms not supported by your platform.");
         }
 
+
         [TestMethod]
         public void _01_Roundtrip()
         {
@@ -37,21 +39,8 @@ namespace Rotherprivat.KemBasedNetTest.Cryptography
 
             string message = "The quick brown fox jumps over the lazy dog.";
 
-            var testData = _TestVector.tests["id-MLKEM1024-ECDH-P521-SHA3-256"] ??
-                    throw new InvalidOperationException("requested TestData missing");
-            var dk_pkcs8 = Convert.FromBase64String(testData.dk_pkcs8);
-            using var rootCa = X509CertificateLoader.LoadCertificate(Convert.FromBase64String(_TestVector.cacert));
-            using var cer = X509CertificateLoader.LoadCertificate(Convert.FromBase64String(testData.x5c));
-
-            var chain = new X509Chain();
-            chain.ChainPolicy.RevocationMode = X509RevocationMode.NoCheck;
-            chain.ChainPolicy.TrustMode = X509ChainTrustMode.CustomRootTrust;
-            chain.ChainPolicy.CustomTrustStore.Add(rootCa);
-            // add store for intermediate certificates
-            // chain.ChainPolicy.ExtraStore.Add(..);
-
-            bool isValid = chain.Build(cer);
-            Assert.IsTrue(isValid, "Certificate Chain is not valid");
+            var compositeCertificate = GetAndValidateCertificateFromTestVector("id-MLKEM1024-ECDH-P521-SHA3-256");
+            var mlkemCertificate = GetAndValidateCertificateFromTestVector("id-alg-ml-kem-768");
 
             using var r1keypair = CompositeMLKem.GenerateKey(CompositeMLKemAlgorithm.KMKem1024WithECDhP521Sha3);
             using var r2keypair = MLKem.GenerateKey(MLKemAlgorithm.MLKem1024);
@@ -73,7 +62,8 @@ namespace Rotherprivat.KemBasedNetTest.Cryptography
             {
                 new(r1public),
                 new(r2public),
-                new(cer)
+                new(compositeCertificate.cer),
+                new(mlkemCertificate.cer)
             };
 
             enc.Encrypt(recipients);
@@ -94,7 +84,7 @@ namespace Rotherprivat.KemBasedNetTest.Cryptography
             decryptedMessage = Encoding.UTF8.GetString(dec2.Content);
             Assert.AreEqual(message, decryptedMessage, $"Original and decrypted message are different.");
 
-            using var r3keypair = CompositeMLKem.ImportPkcs8PrivateKey(dk_pkcs8);
+            using var r3keypair = CompositeMLKem.ImportPkcs8PrivateKey(compositeCertificate.dk_pkcs8);
             var dec3 = new HybridMLKemAuthEnveloped(); ;
             dec3.Decode(encData);
             dec3.Decrypt(r3keypair);
@@ -102,10 +92,47 @@ namespace Rotherprivat.KemBasedNetTest.Cryptography
             decryptedMessage = Encoding.UTF8.GetString(dec3.Content);
             Assert.AreEqual(message, decryptedMessage, $"Original and decrypted message are different.");
 
-            using var r4keypair = MLKem.GenerateKey(MLKemAlgorithm.MLKem1024);
-            var dec4 = new HybridMLKemAuthEnveloped();
+#pragma warning disable SYSLIB5006
+            using var r4keypair = MLKem.ImportPkcs8PrivateKey(mlkemCertificate.dk_pkcs8);
+#pragma warning restore SYSLIB5006
+
+            var dec4 = new HybridMLKemAuthEnveloped(); ;
             dec4.Decode(encData);
-            Assert.ThrowsExactly<CryptographicException>(() => dec4.Decrypt(r4keypair));
+            dec4.Decrypt(r4keypair);
+
+            decryptedMessage = Encoding.UTF8.GetString(dec4.Content);
+            Assert.AreEqual(message, decryptedMessage, $"Original and decrypted message are different.");
+
+
+            using var rFailKeyPair = MLKem.GenerateKey(MLKemAlgorithm.MLKem1024);
+            var decFail = new HybridMLKemAuthEnveloped();
+            decFail.Decode(encData);
+            Assert.ThrowsExactly<CryptographicException>(() => decFail.Decrypt(rFailKeyPair));
+        }
+
+        private (X509Certificate2 cer, byte[] dk_pkcs8) GetAndValidateCertificateFromTestVector(string testVectorId)
+        {
+            if (null == _TestVector)
+                throw new InvalidOperationException("NoTestData");
+            var testData = _TestVector.tests[testVectorId] ??
+                    throw new InvalidOperationException("requested TestData missing");
+
+            var cer = X509CertificateLoader.LoadCertificate(Convert.FromBase64String(testData.x5c));
+
+            var chain = new X509Chain();
+            chain.ChainPolicy.RevocationMode = X509RevocationMode.NoCheck;
+            chain.ChainPolicy.TrustMode = X509ChainTrustMode.CustomRootTrust;
+            using var rootCa = X509CertificateLoader.LoadCertificate(Convert.FromBase64String(_TestVector.cacert));
+            chain.ChainPolicy.CustomTrustStore.Add(rootCa);
+
+            // add store for intermediate certificates
+            // chain.ChainPolicy.ExtraStore.Add(..);
+            bool isValid = chain.Build(cer);
+            Assert.IsTrue(isValid, "Certificate Chain is not valid");
+
+            var dk_pkcs8 = Convert.FromBase64String(testData.dk_pkcs8);
+
+            return (cer, dk_pkcs8);
         }
     }
 }

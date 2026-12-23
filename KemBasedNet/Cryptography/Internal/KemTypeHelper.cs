@@ -4,6 +4,7 @@ using System.Formats.Asn1;
 using System.Security.Cryptography;
 using System.Security.Cryptography.Pkcs;
 using System.Text;
+using Rotherprivat.Cryptography;
 
 namespace Rotherprivat.KemBasedNet.Cryptography.Internal
 {
