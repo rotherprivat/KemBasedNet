@@ -1,11 +1,13 @@
-﻿using System;
+﻿using Rotherprivat.Cryptography;
+using Rotherprivat.KemBasedNet.Cryptography.Internal;
+using System;
 using System.Collections.Generic;
 using System.Data;
 using System.Runtime.CompilerServices;
 using System.Security.Cryptography;
+using System.Security.Cryptography.Pkcs;
 using System.Security.Cryptography.X509Certificates;
 using System.Text;
-using Rotherprivat.Cryptography;
 
 namespace Rotherprivat.KemBasedNet.Cryptography
 {
@@ -126,6 +128,92 @@ namespace Rotherprivat.KemBasedNet.Cryptography
             var cek = recipient.Decrypt(privateKey);
 
             DecryptContent(cek);
+        }
+
+        /// <summary>
+        /// Decrypt encrypted data by a given private key. The key must 
+        /// match to one of the public keys the content is encrypted with.
+        /// The decrypted plaintext is assigned to the "Content" property.
+        /// </summary>
+        /// <param name="pkcs8">PKCS#8 encoded private key (ML-KEM or CompositeMLKem</param>
+        /// <exception cref="CryptographicException"></exception>
+        public void DecryptPkcs8(byte[] pkcs8)
+        {
+#pragma warning disable SYSLIB5006
+            switch (KemTypeHelper.GetKemTypeFromPkcs8PrivateKey(pkcs8))
+            {
+                case KemType.MLKem:
+                    Decrypt(MLKem.ImportPkcs8PrivateKey(pkcs8));
+                    break;
+                case KemType.CompositeMLKem:
+                    Decrypt(CompositeMLKem.ImportPkcs8PrivateKey(pkcs8));
+                    break;
+                default: throw new CryptographicException("Invalid key");
+            }
+            ;
+#pragma warning restore SYSLIB5006
+        }
+
+        /// <summary>
+        /// Decrypt encrypted data by a given private key. The key must 
+        /// match to one of the public keys the content is encrypted with.
+        /// The decrypted plaintext is assigned to the "Content" property.
+        /// </summary>
+        /// <param name="passwordBytes">Password for PKCS#8 container</param>
+        /// <param name="pkcs8">PKCS#8 encoded private key (ML-KEM or CompositeMLKem)</param>
+        /// <exception cref="CryptographicException"></exception>
+        public void DecryptPkcs8(ReadOnlySpan<byte> passwordBytes, byte[] pkcs8)
+        {
+#pragma warning disable SYSLIB5006
+            switch (KemTypeHelper.GetKemTypeFromPkcs8PrivateKey(passwordBytes, pkcs8))
+            {
+                case KemType.MLKem:
+                    Decrypt(MLKem.ImportEncryptedPkcs8PrivateKey(passwordBytes, pkcs8));
+                    break;
+                case KemType.CompositeMLKem:
+                    Decrypt(CompositeMLKem.ImportEncryptedPkcs8PrivateKey(passwordBytes, pkcs8));
+                    break;
+                default: throw new CryptographicException("Invalid key");
+            };
+#pragma warning restore SYSLIB5006
+        }
+
+        /// <summary>
+        /// Decrypt encrypted data by a given private key. The key must 
+        /// match to one of the public keys the content is encrypted with.
+        /// The decrypted plaintext is assigned to the "Content" property.
+        /// </summary>
+        /// <param name="password">Password for PKCS#8 container</param>
+        /// <param name="pkcs8">PKCS#8 encoded private key (ML-KEM or CompositeMLKem)</param>
+        /// <exception cref="CryptographicException"></exception>
+        public void DecryptPkcs8(string password, byte[] pkcs8)
+        {
+            DecryptPkcs8(password.AsSpan(), pkcs8);
+        }
+
+        /// <summary>
+        /// Decrypt encrypted data by a given private key. The key must 
+        /// match to one of the public keys the content is encrypted with.
+        /// The decrypted plaintext is assigned to the "Content" property.
+        /// </summary>
+        /// <param name="passwordChars">Password for PKCS#8 container</param>
+        /// <param name="pkcs8">PKCS#8 encoded private key (ML-KEM or CompositeMLKem)</param>
+        /// <exception cref="CryptographicException"></exception>
+        public void DecryptPkcs8(ReadOnlySpan<char> passwordChars, byte[] pkcs8)
+        {
+#pragma warning disable SYSLIB5006
+            switch (KemTypeHelper.GetKemTypeFromPkcs8PrivateKey(passwordChars, pkcs8))
+            {
+                case KemType.MLKem:
+                    Decrypt(MLKem.ImportEncryptedPkcs8PrivateKey(passwordChars, pkcs8));
+                    break;
+                case KemType.CompositeMLKem:
+                    Decrypt(CompositeMLKem.ImportEncryptedPkcs8PrivateKey(passwordChars, pkcs8));
+                    break;
+                default: throw new CryptographicException("Invalid key");
+            }
+            ;
+#pragma warning restore SYSLIB5006
         }
 
         /// <summary>

@@ -92,6 +92,14 @@ namespace Rotherprivat.KemBasedNetTest.Cryptography
             decryptedMessage = Encoding.UTF8.GetString(dec3.Content);
             Assert.AreEqual(message, decryptedMessage, $"Original and decrypted message are different.");
 
+            var dec3a = new HybridMLKemAuthEnveloped(); 
+            dec3a.Decode(encData);
+            dec3a.DecryptPkcs8(compositeCertificate.dk_pkcs8);
+
+            decryptedMessage = Encoding.UTF8.GetString(dec3a.Content);
+            Assert.AreEqual(message, decryptedMessage, $"Original and decrypted message are different.");
+
+
 #pragma warning disable SYSLIB5006
             using var r4keypair = MLKem.ImportPkcs8PrivateKey(mlkemCertificate.dk_pkcs8);
 #pragma warning restore SYSLIB5006
@@ -103,6 +111,12 @@ namespace Rotherprivat.KemBasedNetTest.Cryptography
             decryptedMessage = Encoding.UTF8.GetString(dec4.Content);
             Assert.AreEqual(message, decryptedMessage, $"Original and decrypted message are different.");
 
+            var dec4a = new HybridMLKemAuthEnveloped();
+            dec4a.Decode(encData);
+            dec4a.DecryptPkcs8(mlkemCertificate.dk_pkcs8);
+
+            decryptedMessage = Encoding.UTF8.GetString(dec4a.Content);
+            Assert.AreEqual(message, decryptedMessage, $"Original and decrypted message are different.");
 
             using var rFailKeyPair = MLKem.GenerateKey(MLKemAlgorithm.MLKem1024);
             var decFail = new HybridMLKemAuthEnveloped();

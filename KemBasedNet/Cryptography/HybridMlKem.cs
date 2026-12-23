@@ -8,7 +8,7 @@ namespace Rotherprivat.KemBasedNet.Cryptography
 {
     /// <summary>
     /// Keys and algorithm implementation for encrypting and decrypting data,
-    /// based on Post Quantum Key exchange algorithms. Intended for one to one usecases.
+    /// based on Post Quantum Key exchange algorithms. Intended for one to one use cases.
     /// <list type="bullet">
     /// <item><description>ML-KEM: <a href="https://csrc.nist.gov/pubs/fips/203/final">FIPS 203</a></description></item>
     /// <item><description>CombinedMLKem: <a href="https://lamps-wg.github.io/draft-composite-kem/draft-ietf-lamps-pq-composite-kem.html">IETF draft</a></description></item>
@@ -329,21 +329,21 @@ namespace Rotherprivat.KemBasedNet.Cryptography
         /// <summary>
         /// Export private key
         /// </summary>
-        /// <param name="passwordbytes">Password</param>
+        /// <param name="passwordBytes">Password</param>
         /// <param name="pbeParameters">Password-based encryption (PBE) parameters</param>
         /// <returns>PKCS#8 encoded private key</returns>
         /// <exception cref="CryptographicException"></exception>
-        public byte[] ExportEncryptedPkcs8PrivateKey(ReadOnlySpan<byte> passwordbytes, PbeParameters pbeParameters)
+        public byte[] ExportEncryptedPkcs8PrivateKey(ReadOnlySpan<byte> passwordBytes, PbeParameters pbeParameters)
         {
             EnsureValid();
 
 #pragma warning disable SYSLIB5006
             if (_PlainMlKem != null)
-                return _PlainMlKem.ExportEncryptedPkcs8PrivateKey(passwordbytes, pbeParameters);
+                return _PlainMlKem.ExportEncryptedPkcs8PrivateKey(passwordBytes, pbeParameters);
 #pragma warning restore SYSLIB5006
 
             if (_CompositeMlKem != null)
-                return _CompositeMlKem.ExportEncryptedPkcs8PrivateKey(passwordbytes, pbeParameters);
+                return _CompositeMlKem.ExportEncryptedPkcs8PrivateKey(passwordBytes, pbeParameters);
 
             throw new CryptographicException("Invalid key configuration");
         }
