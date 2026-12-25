@@ -1,12 +1,7 @@
 ﻿using Rotherprivat.Cryptography;
 using Rotherprivat.KemBasedNet.Cryptography.Internal;
-using System;
-using System.Collections.Generic;
 using System.Data;
-using System.Runtime.CompilerServices;
 using System.Security.Cryptography;
-using System.Security.Cryptography.Pkcs;
-using System.Security.Cryptography.X509Certificates;
 using System.Text;
 
 namespace Rotherprivat.KemBasedNet.Cryptography
@@ -230,14 +225,8 @@ namespace Rotherprivat.KemBasedNet.Cryptography
                 throw new CryptographicException("No Recipients.");
 
             using var ms = new MemoryStream();
-            using (var bw = new BinaryWriter(ms, Encoding.UTF8, true))
-            {
-                bw.Write(IdTag);
 
-                bw.Write(Version);
-
-                bw.Write(Recipients.Count);
-            }
+            WriteHeaderData(ms);
 
             foreach(var recipient in Recipients)
             {
@@ -293,7 +282,7 @@ namespace Rotherprivat.KemBasedNet.Cryptography
             var encryptedPlaintext = new byte[_Content.Length];
             using var aes = new AesGcm(cek, tag.Length);
 
-            aes.Encrypt(nonce, _Content, encryptedPlaintext, tag);
+            aes.Encrypt(nonce, _Content, encryptedPlaintext, tag, GetAad());
 
             _EncryptedContent = new HybridMLKemCipherData()
             {
@@ -313,8 +302,37 @@ namespace Rotherprivat.KemBasedNet.Cryptography
             _Content = new byte[_EncryptedContent.EncryptedPlainText.Length];
 
             using var aes = new AesGcm(cek, tag.Length);
-            aes.Decrypt(nonce, _EncryptedContent.EncryptedPlainText, tag, _Content);
+            aes.Decrypt(nonce, _EncryptedContent.EncryptedPlainText, tag, _Content, GetAad());
         }
+
+        private byte[]? GetAad()
+        {
+            using var sha = SHA256.Create();
+            using (var hs = new CryptoStream(Stream.Null, sha, CryptoStreamMode.Write, true))
+            {
+                WriteHeaderData(hs);
+
+                foreach (var recipient in Recipients)
+                {
+                    recipient.Serialize(hs);
+                }
+            }
+
+            return sha.Hash;
+        }
+
+        private void WriteHeaderData(Stream s)
+        {
+            if (!s.CanWrite)
+                throw new ArgumentException("stream not writeable");
+
+
+            using var bw = new BinaryWriter(s, Encoding.UTF8, true);
+            bw.Write(IdTag);
+            bw.Write(Version);
+            bw.Write(Recipients.Count); 
+        }
+
         #endregion
 
         #region Private fields
