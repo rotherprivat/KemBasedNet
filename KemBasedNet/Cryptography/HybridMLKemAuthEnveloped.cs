@@ -70,18 +70,23 @@ namespace Rotherprivat.KemBasedNet.Cryptography
         public void Encrypt(IList<HybridMLKemRecipient> recipients)
         {
             Span<byte> cek = stackalloc byte[32];
-            RandomNumberGenerator.Fill(cek);
-
-            foreach (var recipient in recipients)
+            try
             {
-                recipient.Encrypt(cek);
-                Recipients.Add(recipient);
+                RandomNumberGenerator.Fill(cek);
+
+                foreach (var recipient in recipients)
+                {
+                    recipient.Encrypt(cek);
+                    Recipients.Add(recipient);
+                }
+
+                EncryptContent(cek);
             }
-
-            EncryptContent(cek);
-
-            // zero cek
-            cek.Clear();
+            finally
+            {
+                // zero cek
+                cek.Clear();
+            }   
         }
 
         /// <summary>
